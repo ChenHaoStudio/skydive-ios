@@ -8,28 +8,11 @@ This project is currently in **beta/pre-release** status. It requires:
 - Physical iPhone with Developer Mode enabled
 - Network Extensions capability (requires paid Apple Developer account)
 
-## Release Timeline
+## Known issues
 
-| Milestone | Status | Target |
-|-----------|--------|--------|
-| v0.30.0-beta | ✅ Completed | 2026-12-18 |
-| v0.30.0 | ✅ Completed | 2026-12-18 |
-| v0.30.1 | 🔄 In Progress | TBD |
-| v1.0.0 | ⏳ Planned | Early 2027 |
-
-## Known Issues
-
-### Critical (Blocker)
-- #18: iPhone pairing fails with "Internal logic error: Connection was invalidated"
-- No official releases created on GitHub (0 releases despite code being available)
-
-### High Priority
-- Arabic text input support incomplete (Issue #11) - Limited to ASCII only due to HID keyboard constraints
-
-### Fixed
-- #20: Sign-in fails in Singapore with `unsupported_country_region_territory` error
-  - **Status**: FIXED - Added specific error handling in GlideAccount.swift
-  - **See**: [Docs/sign-in-issues.md](Docs/sign-in-issues.md) for troubleshooting guide
+- **#18, pairing:** fails with "Connection was invalidated". Setup now shows the failure category. The cause is unknown.
+- **#20, sign-in:** some users get `unsupported_country_region_territory`. Skydive now explains the error. The cause is unknown. See [Troubleshooting sign-in](Docs/sign-in-issues.md).
+- **#11, text input:** typing is limited to 1 to 32 printable US-ASCII characters.
 
 ## Development Environment
 
@@ -55,7 +38,7 @@ swift test
 swift test --package-path Runtime
 
 # Individual component tests
-bash Scripts/test-bootstrap.py
+python3 Scripts/test-bootstrap.py
 ```
 
 ## Architecture Overview

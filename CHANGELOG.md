@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Sign-in explains OpenAI region refusals (#20).
+- Phone setup shows the failure category when pairing or connecting fails (#18).
+- The command panel explains why non-ASCII text is rejected (#11).
+
 ## [0.30.0] - 2026-12-18
 
 ### Added

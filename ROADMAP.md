@@ -20,17 +20,16 @@ This project is currently in **beta/pre-release** status. It requires:
 ## Known Issues
 
 ### Critical (Blocker)
-- #20: Sign-in fails in Singapore with `unsupported_country_region_territory` error
+- #18: iPhone pairing fails with "Internal logic error: Connection was invalidated"
 - No official releases created on GitHub (0 releases despite code being available)
 
 ### High Priority
-- #18: iPhone pairing fails with "Internal logic error: Connection was invalidated"
-- Arabic text input support incomplete (Issue #11)
+- Arabic text input support incomplete (Issue #11) - Limited to ASCII only due to HID keyboard constraints
 
-### Medium Priority
-- Consider adding WireGuard build option for free Apple accounts (PR #19)
-- IPv6 support verification
-- Localization for non-English languages
+### Fixed
+- #20: Sign-in fails in Singapore with `unsupported_country_region_territory` error
+  - **Status**: FIXED - Added specific error handling in GlideAccount.swift
+  - **See**: [Docs/sign-in-issues.md](Docs/sign-in-issues.md) for troubleshooting guide
 
 ## Development Environment
 

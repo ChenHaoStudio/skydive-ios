@@ -78,6 +78,25 @@ struct SessionVault {
             throw GlideError("Your sign-in expired. Connect ChatGPT again.")
         }
         guard status == 200, let json = try JSONSerialization.jsonObject(with:data) as? [String:Any] else {
+            // Provide helpful error for region/territory issues
+            if status == 403 {
+                let errorMsg = json["error"] as? [String: Any]? ?? [:]
+                let message = errorMsg["message"] as? String ?? ""
+                if message.contains("unsupported_country_region_territory") ||
+                   message.contains("not available in your country") ||
+                   message.contains("Country, region, or territory not supported") {
+                    throw GlideError("""
+                    OpenAI detected your connection is from an unsupported region.
+                    
+                    Possible fixes:
+                    • Check VPN/proxy - disconnect temporarily
+                    • Use local Wi-Fi or cellular data  
+                    • Verify region is supported at: https://openai.com/blog/chatgpt-available-in-singapore
+                    
+                    Singapore is supported, but your exit IP may be blocked.
+                    """)
+                }
+            }
             throw GlideError("Sign-in failed (HTTP \(status)). Check device code access in ChatGPT settings.")
         }
         return json

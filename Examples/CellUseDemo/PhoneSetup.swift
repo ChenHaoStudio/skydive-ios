@@ -287,6 +287,11 @@ struct PhoneSetup: View {
         issue = text; openSettings = settings; retryPair = pair; stage = .failed
     }
 
+    // Category name only. DeviceHubError carries no addresses or pairing data.
+    private var failureCode: String {
+        model.lastFailure.map { "\n\nError code: \(String(describing:$0))" } ?? ""
+    }
+
     private func explain(_ fallback:String,settings:Bool = false,pair:Bool = false) {
         switch model.lastFailure {
         case .localNetworkDenied: fail("Turn on Local Network for Skydive, then come back and try again.",settings:true)
@@ -298,7 +303,9 @@ struct PhoneSetup: View {
         case .needsPairing,.pairingTimedOut,.pairingRejected,.incorrectPairingCode,.corruptPairingRecord,.peerAuthenticationFailed:
             fail("Start pairing again. Select Skydive in Developer Mode and enter the latest code.",pair:true)
         case .decoderFailed,.mediaStalled: fail("Hold this iPhone upright, unlock it and try again.")
-        default: fail(fallback,settings:settings,pair:pair)
+        case .connectionLost,.secureConnectionFailed:
+            fail("\(pair ? "The connection closed before pairing finished." : "The connection to this iPhone closed.") \(fallback)\(failureCode)",settings:settings,pair:pair)
+        default: fail(fallback + failureCode,settings:settings,pair:pair)
         }
     }
 }

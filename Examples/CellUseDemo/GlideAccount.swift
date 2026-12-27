@@ -72,15 +72,65 @@ struct SessionVault {
         let (data,response) = try await http.data(for:request)
         try Task.checkCancellation()
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if let problem = Self.regionProblem(status: status, body: data) { throw GlideError(problem) }
         if path.hasSuffix("deviceauth/token"), [403,404].contains(status) { return nil }
         if values["grant_type"] == "refresh_token", [400,401].contains(status) {
             try logout()
             throw GlideError("Your sign-in expired. Connect ChatGPT again.")
         }
-        guard status == 200, let json = try JSONSerialization.jsonObject(with:data) as? [String:Any] else {
-            throw GlideError("Sign-in failed (HTTP \(status)). Check device code access in ChatGPT settings.")
+        guard status == 200, let json = try? JSONSerialization.jsonObject(with:data) as? [String:Any] else {
+            throw GlideError("Sign-in failed (HTTP \(status)). Check ChatGPT access for this account and try again.")
         }
         return json
+    }
+
+    // OpenAI answers a refused region with HTTP 403 and
+    // {"error":{"code":"unsupported_country_region_territory",...}}. Return an
+    // explanation only when the response carries that specific signal, so other
+    // failures keep their existing behaviour (polling, refresh, cancellation).
+    static func regionProblem(status: Int, body: Data) -> String? {
+        guard status >= 400, !body.isEmpty else { return nil }
+        var text = String(decoding: body.prefix(8192), as: UTF8.self)
+        if let json = (try? JSONSerialization.jsonObject(with: body)) as? [String:Any] {
+            if let error = json["error"] as? [String:Any] {
+                for key in ["code", "message", "type"] {
+                    if let value = error[key] as? String { text += "\n" + value }
+                }
+            }
+            if let message = json["message"] as? String { text += "\n" + message }
+        }
+        let markers = ["unsupported_country_region_territory",
+                       "Country, region, or territory not supported",
+                       "not available in your country"]
+        guard markers.contains(where: text.localizedCaseInsensitiveContains) else { return nil }
+        return """
+        OpenAI refused this sign-in request from the current connection (HTTP \(status), unsupported_country_region_territory).
+
+        • Turn off any VPN, proxy or iCloud Private Relay, then try again.
+        • Try another network, Wi-Fi or cellular data.
+        • Check OpenAI’s supported countries: https://help.openai.com/articles/7947663
+
+        Skydive can’t change this decision. If your country is listed as supported, report the status and error code on the project’s GitHub issues without account or network details.
+        """
+    }
+
+    // The browser flow would otherwise show OpenAI’s raw JSON in Safari. Ask the
+    // authorization endpoint first and surface the explanation in the app when
+    // it answers with a region refusal. Network errors fall through to the browser.
+    private func preflight(_ url: URL) async throws {
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
+        let result: (Data, URLResponse)
+        do {
+            result = try await http.data(for: request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            return
+        }
+        try Task.checkCancellation()
+        let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
+        if let problem = Self.regionProblem(status: status, body: result.0) { throw GlideError(problem) }
     }
 
     private(set) var browserURL: URL?
@@ -89,9 +139,11 @@ struct SessionVault {
         busy = true
         defer { busy = false; browserURL = nil }
         let session = try BrowserLogin()
+        let url = session.authorizeURL(client: client)
+        try await preflight(url)
         let grant = try await session.wait { [weak self] in
             guard let self else { return }
-            self.browserURL = session.authorizeURL(client:self.client)
+            self.browserURL = url
         }
         browserURL = nil
         try await exchange(grant,verifier:session.verifier,redirect:BrowserLogin.redirect)

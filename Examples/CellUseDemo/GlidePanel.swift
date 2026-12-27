@@ -8,6 +8,10 @@ struct GlidePanel: View {
     @State private var key = ""
     @State private var confirm = false
     @FocusState private var editing: Bool
+    private var typeRejected: Bool {
+        let raw = command.trimmingCharacters(in: .whitespacesAndNewlines)
+        return raw.lowercased().hasPrefix("type ") && GlideCommand.local(command) == nil
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Picker("Control mode", selection: $vision) {
@@ -28,7 +32,10 @@ struct GlidePanel: View {
                         Button(sample) { command = sample }.buttonStyle(.bordered).controlSize(.small)
                     }
                 }
-                Text("Dictate Scroll up or down, Tap followed by a unique visible label, or Type followed by text. Type accepts up to 32 printable ASCII characters. Skydive keeps screen images on this phone in Local mode.")
+                Text("Dictate Scroll up or down, Tap followed by a unique visible label, or Type followed by text. Type accepts up to 32 printable ASCII characters. Arabic, accented letters and other non-ASCII text aren’t supported yet. Skydive keeps screen images on this phone in Local mode.")
+                if typeRejected {
+                    Text("Skydive can’t type this text. Use 1 to 32 printable ASCII characters.").foregroundStyle(.red)
+                }
             }
             Text("Prepare the target app first. After starting, switch to it within 4 seconds. Return here to stop.")
                 .font(.callout.bold())

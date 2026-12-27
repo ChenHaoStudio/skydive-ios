@@ -30,6 +30,18 @@ import Foundation
         watchdog.cancel()
         precondition(grant == "fixture")
         print("Browser sign-in loopback and state checks passed")
+
+        func problem(_ status:Int,_ body:String) -> String? {
+            GlideAccount.regionProblem(status:status,body:Data(body.utf8))
+        }
+        let refusal = #"{"error":{"code":"unsupported_country_region_territory","message":"Country, region, or territory not supported","param":null,"type":"request_forbidden"}}"#
+        precondition(problem(403,refusal) != nil)
+        precondition(problem(200,refusal) == nil)
+        precondition(problem(403,#"{"error":{"code":"authorization_pending"}}"#) == nil)
+        precondition(problem(404,"") == nil)
+        precondition(problem(403,"<html>Just a moment...</html>") == nil)
+        precondition(problem(401,#"{"error":"invalid_grant"}"#) == nil)
+        print("Region refusal checks passed")
     }
 }
 SWIFT

@@ -1,0 +1,41 @@
+format_version: '11'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: ios
+trigger_map:
+- push_branch: main
+  workflow: build
+workflows:
+  build:
+    steps:
+    - activate-ssh-key@4: {}
+    - git-clone@8: {}
+    - script@1:
+        title: Build IPA
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            xcodebuild -version
+            printf 'PROBE_BUNDLE_ID = com.haostudio.skydive\nPROBE_TEAM =\n' > Config/Local.xcconfig
+            command -v xcodegen >/dev/null || brew install xcodegen
+            command -v rg >/dev/null || brew install ripgrep
+            if ! command -v rustup >/dev/null; then brew install rustup; rustup-init -y --default-toolchain none; fi
+            export PATH="$HOME/.cargo/bin:$PATH"
+            python3 Scripts/test-bootstrap.py
+            python3 Scripts/bootstrap.py
+            export RUSTUP_TOOLCHAIN=1.95.0
+            rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+            rustup target add --toolchain "$RUSTUP_TOOLCHAIN" aarch64-apple-ios aarch64-apple-ios-sim
+            bash Scripts/build-glide-pairing.sh
+            xcodegen generate --spec project.yml
+            xcodebuild -resolvePackageDependencies -project CellUseDemo.xcodeproj -scheme CellUseDemo
+            xcodebuild -project CellUseDemo.xcodeproj -scheme CellUseDemo -skipMacroValidation -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath .build/DerivedData CODE_SIGNING_ALLOWED=NO build
+            python3 Scripts/package-unsigned.py
+            cp .build/cell-use-demo-unsigned.ipa "$BITRISE_DEPLOY_DIR/Skydive-0.30.0-build76.ipa"
+            ls -lh "$BITRISE_DEPLOY_DIR/Skydive-0.30.0-build76.ipa"
+            echo PACKAGE_OK
+    - deploy-to-bitrise-io@2: {}
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.3.x
+    machine_type_id: g2.mac.medium

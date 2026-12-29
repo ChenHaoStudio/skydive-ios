@@ -14,8 +14,8 @@ jobs:
           printf 'PROBE_BUNDLE_ID = com.haostudio.skydive\nPROBE_TEAM =\n' > Config/Local.xcconfig
           command -v xcodegen >/dev/null || brew install xcodegen
           command -v rg >/dev/null || brew install ripgrep
-          if ! command -v rustup >/dev/null; then brew install rustup; rustup-init -y --default-toolchain none; fi
-          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v rustup >/dev/null; then brew install rustup; fi
+          export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
           python3 Scripts/test-bootstrap.py
           python3 Scripts/bootstrap.py
           export RUSTUP_TOOLCHAIN=1.95.0

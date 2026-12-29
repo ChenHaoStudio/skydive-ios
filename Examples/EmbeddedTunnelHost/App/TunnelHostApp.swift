@@ -12,39 +12,39 @@ struct TunnelHostApp: App {
 private struct TunnelHostView: View {
     @State private var tunnel = CellUseTunnelController(
         providerBundleIdentifier: Bundle.main.bundleIdentifier! + ".tunnel")
-    @State private var message = "Ready to connect"
+    @State private var message = "已准备好连接"
     @State private var connecting = false
     @State private var operation: Task<Void, Never>?
 
     var body: some View {
         Form {
-            Section("Embedded cell-use connection") {
-                Text("This app contains its own local tunnel extension.")
+            Section("内置 cell-use 连接") {
+                Text("此 App 包含其自己的本地隧道扩展。")
                 Text(message)
-                Button("Connect") {
+                Button("连接") {
                     connecting = true
-                    message = "Connecting…"
+                    message = "正在连接…"
                     operation = Task { @MainActor in
                         defer { connecting = false }
                         do {
                             try await tunnel.connect()
-                            message = "Tunnel connected. Developer-service peer: 10.7.0.1"
+                            message = "隧道已连接。开发者服务对端：10.7.0.1"
                         } catch is CancellationError {
-                            message = "Connection cancelled"
+                            message = "连接已取消"
                         } catch {
                             message = error.localizedDescription
                         }
                     }
                 }
                 .disabled(connecting)
-                Button("Disconnect") {
+                Button("断开连接") {
                     operation?.cancel()
                     tunnel.disconnect()
-                    message = "Disconnect requested"
+                    message = "已请求断开连接"
                 }
             }
-            Section("Integrate with your agent") {
-                Text("After the tunnel connects, pair and open a native cell-use session using 10.7.0.1. This example demonstrates tunnel packaging; the full phone runtime is integrated separately.")
+            Section("与你的智能体集成") {
+                Text("隧道连接后，使用 10.7.0.1 配对并打开原生 cell-use 会话。此示例演示隧道打包；完整的手机运行时是单独集成的。")
             }
         }
     }

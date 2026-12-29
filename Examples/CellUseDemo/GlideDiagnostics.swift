@@ -5,10 +5,49 @@ struct GlideReport: Codable, Sendable {
     enum End: String, Codable {
         case stopped, setupInterrupted, connectionFailed, phoneDisconnected, channelClosed
         case serviceEnded, serviceError, confirmation, safetyBlocked, hangup, invalidEvent, replyFailed
+        var displayLabel: String {
+            switch self {
+            case .stopped: "已停止"
+            case .setupInterrupted: "设置被中断"
+            case .connectionFailed: "连接失败"
+            case .phoneDisconnected: "手机已断开"
+            case .channelClosed: "通道已关闭"
+            case .serviceEnded: "服务已结束"
+            case .serviceError: "服务错误"
+            case .confirmation: "等待确认"
+            case .safetyBlocked: "安全拦截"
+            case .hangup: "已挂断"
+            case .invalidEvent: "无效事件"
+            case .replyFailed: "回复失败"
+            }
+        }
     }
     enum Kind: String, Codable {
         case launch, shortcut, home, move, click, drag, hold, scroll, hotkey, press, text, release
         case wait, sleep, inspect, confirm, hangup, feedback, unknown
+        var displayLabel: String {
+            switch self {
+            case .launch: "启动"
+            case .shortcut: "快捷指令"
+            case .home: "主屏幕"
+            case .move: "移动"
+            case .click: "点按"
+            case .drag: "拖动"
+            case .hold: "按住"
+            case .scroll: "滚动"
+            case .hotkey: "快捷键"
+            case .press: "按键"
+            case .text: "输入文字"
+            case .release: "释放"
+            case .wait: "等待"
+            case .sleep: "休眠"
+            case .inspect: "查看"
+            case .confirm: "确认"
+            case .hangup: "挂断"
+            case .feedback: "反馈"
+            case .unknown: "未知"
+            }
+        }
         init(command: String?) {
             guard let command, command.hasPrefix("computer.") else { self = .unknown; return }
             self = Kind(rawValue:String(command.dropFirst(9))) ?? .unknown
@@ -18,6 +57,25 @@ struct GlideReport: Codable, Sendable {
         case accepted, processed, ended, paused, oldView, frameTimeout, screenChanged, safetyCheck
         case controlChanged, unreadable
         case inputUnavailable, invalidAction, unsupported, deliveryFailed, contextChanged
+        var displayLabel: String {
+            switch self {
+            case .accepted: "已接受"
+            case .processed: "已处理"
+            case .ended: "已结束"
+            case .paused: "已暂停"
+            case .oldView: "过期画面"
+            case .frameTimeout: "帧超时"
+            case .screenChanged: "屏幕已变化"
+            case .safetyCheck: "安全检查"
+            case .controlChanged: "控制已变化"
+            case .unreadable: "无法读取"
+            case .inputUnavailable: "输入不可用"
+            case .invalidAction: "无效操作"
+            case .unsupported: "不支持"
+            case .deliveryFailed: "发送失败"
+            case .contextChanged: "上下文已变化"
+            }
+        }
     }
     enum LinkPath: String, Codable {
         var blocksRepeat: Bool { self == .serviceUnavailable || self == .launchRejected }
@@ -28,23 +86,47 @@ struct GlideReport: Codable, Sendable {
         case foregroundUniversal, backgroundUniversal
         var label: String {
             switch self {
-            case .alarmShortcut: "Alarm shortcut"
-            case .paired: "Paired launch accepted"
-            case .serviceUnavailable: "App service unavailable"
-            case .launchRejected: "App service declined or couldn’t confirm the launch"
-            case .launchTimeout: "App service timed out"
-            case .launchExpired: "Launch request expired"
-            case .foreground: "Foreground · registered link"
-            case .background: "Background · registered link"
-            case .foregroundUnknown: "Foreground · unrecognized link"
-            case .backgroundUnknown: "Background · unrecognized link"
-            case .foregroundUniversal: "Foreground · universal link fallback"
-            case .backgroundUniversal: "Background · universal link fallback"
+            case .alarmShortcut: "闹钟快捷指令"
+            case .paired: "配对启动已接受"
+            case .serviceUnavailable: "应用服务不可用"
+            case .launchRejected: "应用服务拒绝了启动，或无法确认启动"
+            case .launchTimeout: "应用服务超时"
+            case .launchExpired: "启动请求已过期"
+            case .foreground: "前台 · 已注册链接"
+            case .background: "后台 · 已注册链接"
+            case .foregroundUnknown: "前台 · 未识别的链接"
+            case .backgroundUnknown: "后台 · 未识别的链接"
+            case .foregroundUniversal: "前台 · 通用链接备用方式"
+            case .backgroundUniversal: "后台 · 通用链接备用方式"
             }
         }
     }
-    enum Scroll: String, Codable { case fineUp, fineDown, normalUp, normalDown, largeUp, largeDown, horizontal }
-    enum Notice: String, Codable { case help, progress, done, reply, cleared }
+    enum Scroll: String, Codable {
+        case fineUp, fineDown, normalUp, normalDown, largeUp, largeDown, horizontal
+        var displayLabel: String {
+            switch self {
+            case .fineUp: "微上滚"
+            case .fineDown: "微下滚"
+            case .normalUp: "上滚"
+            case .normalDown: "下滚"
+            case .largeUp: "大幅上滚"
+            case .largeDown: "大幅下滚"
+            case .horizontal: "横向滚动"
+            }
+        }
+    }
+    enum Notice: String, Codable {
+        case help, progress, done, reply, cleared
+        var displayLabel: String {
+            switch self {
+            case .help: "需要帮助"
+            case .progress: "进行中"
+            case .done: "已完成"
+            case .reply: "回复"
+            case .cleared: "已清除"
+            }
+        }
+    }
     struct Action: Codable {
         let atMs: Int
         let durationMs: Int

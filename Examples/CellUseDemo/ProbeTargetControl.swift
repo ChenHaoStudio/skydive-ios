@@ -63,7 +63,7 @@ struct ProbeTargetButton: UIViewRepresentable {
 
     private func configure(_ button: UIButton) {
         var configuration = UIButton.Configuration.filled()
-        configuration.title = activated ? "Activation observed" : "Test target"
+        configuration.title = activated ? "已检测到激活" : "测试目标"
         configuration.image = UIImage(systemName: "scope")
         configuration.imagePadding = 8
         configuration.buttonSize = .large

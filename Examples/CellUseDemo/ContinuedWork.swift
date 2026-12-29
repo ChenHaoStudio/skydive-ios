@@ -122,7 +122,7 @@ final class ContinuedWork {
             return
         }
         let request = BGContinuedProcessingTaskRequest(identifier: id,
-            title: "cell-use", subtitle: "Checking 60 screen images")
+            title: "cell-use", subtitle: "正在检查 60 张屏幕图片")
         request.strategy = .fail
         timeout = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(10)) } catch { return }
@@ -152,7 +152,7 @@ final class ContinuedWork {
         snapshot.inputPlan = plan
         snapshot.requiresSelectedInput = true
         task.progress.totalUnitCount = Int64(progress.totalUnits)
-        task.updateTitle("cell-use", subtitle: plan == "twoTapSequence" ? "60 images plus a two-tap sequence" : "60 images plus a delayed tap and after-image")
+        task.updateTitle("cell-use", subtitle: plan == "twoTapSequence" ? "60 张图片，外加两次点按序列" : "60 张图片，外加一次延迟点按和后续图片")
         return true
     }
 
@@ -179,7 +179,7 @@ final class ContinuedWork {
         snapshot.resolvedAgentDecisions = agentProgress.resolvedDecisions
         snapshot.agentRunnerCompleted = agentProgress.runnerCompleted
         publishProgress(task, completed: agentProgress.completedUnits, total: agentProgress.totalUnits)
-        task.updateTitle("cell-use", subtitle: "Images \(min(agentProgress.completedImages, agentProgress.targetImages))/60; decisions \(agentProgress.resolvedDecisions)/4")
+        task.updateTitle("cell-use", subtitle: "图片 \(min(agentProgress.completedImages, agentProgress.targetImages))/60；决策 \(agentProgress.resolvedDecisions)/4")
     }
 
     private func publishProgress(_ task: BGContinuedProcessingTask, completed: Int, total: Int) {
@@ -204,7 +204,7 @@ final class ContinuedWork {
         snapshot.completedImages = progress.completedImages
         snapshot.selectedInputFinished = progress.selectedInputFinished
         publishProgress(task, completed: progress.completedUnits, total: progress.totalUnits)
-        let detail = progress.requiresSelectedInput ? "\(snapshot.completedImages) images; input plan \(progress.selectedInputFinished ? "captured" : "pending")" : "Checked \(snapshot.completedImages) of 60 images"
+        let detail = progress.requiresSelectedInput ? "\(snapshot.completedImages) 张图片；输入计划\(progress.selectedInputFinished ? "已捕获" : "待处理")" : "已检查 60 张图片中的 \(snapshot.completedImages) 张"
         task.updateTitle("cell-use", subtitle: detail)
         return progress.complete
     }
